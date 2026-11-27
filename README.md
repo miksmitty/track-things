@@ -2,6 +2,8 @@
 
 A zero-dependency tracker: a grid of records with nested sub-records, column types, rules and an import / export page. Data lives in CSV files.
 
+The grid itself (sort, filter, search, selection, cell navigation, copy / paste, undo, column layout, saved views) is a standalone module, `public/grid.js` with `public/grid.css`, that any other plain HTML app can reuse. See [public/GRID.md](public/GRID.md).
+
 ## Run
 
 ```bash
