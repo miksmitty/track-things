@@ -104,6 +104,13 @@
   //   aggs(c)                  totals offered for this type (keys of AGG_LABELS)
   //   sortLabels(c)            the two sort menu entries
   //   title                    label for the type in the columns menu
+  // href for a url cell: trims, adds https:// when there is no scheme, and refuses anything that is not http(s) or mailto.
+  const urlHref = v => {
+    let t = String(v ?? '').trim();
+    if (!t) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = 'https://' + t;
+    return /^(https?:|mailto:)/i.test(t) ? t : '';
+  };
   const base = {
     kind: () => 'text',
     multi: () => false,
@@ -256,6 +263,25 @@
         return hits.length ? options.filter(o => hits.includes(o)) : undefined;
       },
       width: () => 130,
+      aggs: () => ['count', 'distinct'],
+    },
+    // A web address: typed like text, with a button that opens it in a new tab. "example.com" opens as https://example.com.
+    url: {
+      ...base,
+      title: 'Link',
+      cell(row, c, ctx) {
+        const td = textInput(row, c, ctx, el('input', { type: 'text', value: row[c.key] ?? '', placeholder: 'https://', spellcheck: false, inputMode: 'url' }));
+        td.className = 'urlcell';
+        const inp = td.firstChild;
+        const open = el('a', { className: 'pick', target: '_blank', rel: 'noopener noreferrer', title: 'Open link', onclick: e => e.stopPropagation() },
+          svg('M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5'));
+        const sync = () => { const h = urlHref(inp.value); open.href = h || ''; open.classList.toggle('blank', !h); };
+        sync(); inp.addEventListener('input', sync);
+        td.append(open);
+        return td;
+      },
+      fromText: (c, t) => t.trim(),
+      width: () => 200,
       aggs: () => ['count', 'distinct'],
     },
   };

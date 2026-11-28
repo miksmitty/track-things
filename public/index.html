@@ -263,8 +263,8 @@
 // nested record levels, KPI tiles, the Configure dialog and saving to the server.
 const { el, svg, plainText, multiVals, DATE_FORMATS, dateFormat, fmtDate, parseDate, AGG_LABELS } = Grid;
 const { open: openMenuEl, place: placeMenu, close: closeMenu } = Grid.menu;
-const TYPES = ['text', 'number', 'date', 'checkbox', 'choice', 'person', 'lookup', 'notes'];
-const TYPE_LABELS = { text: 'Text', number: 'Number', date: 'Date', checkbox: 'Yes / no', choice: 'Choice', person: 'Person', lookup: 'Lookup', notes: 'Notes (rich text)' };
+const TYPES = ['text', 'number', 'date', 'checkbox', 'choice', 'url', 'person', 'lookup', 'notes'];
+const TYPE_LABELS = { text: 'Text', number: 'Number', date: 'Date', checkbox: 'Yes / no', choice: 'Choice', url: 'Link (URL)', person: 'Person', lookup: 'Lookup', notes: 'Notes (rich text)' };
 const isMulti = c => (c.type === 'choice' || c.type === 'lookup') && !!c.multi;
 // Lookup columns ({ type: 'lookup', set: <data set id>, multi? }) hold the id of a main-grid record in another data set
 // of this project. TT.setInfo(id) (projects.js) gives that data set's name and its records' labels.
@@ -770,7 +770,7 @@ function makeGrid(level, rows, ui, opts = {}) {
     onChange: save,
     onStructure: opts.onStructure,
     main: level === 0,
-    typeTitle: c => TYPE_LABELS[c.type] === 'Notes (rich text)' ? 'Notes' : TYPE_LABELS[c.type] || c.type,
+    typeTitle: c => ({ notes: 'Notes', url: 'Link' })[c.type] || TYPE_LABELS[c.type] || c.type,
     newRow: () => ({ id: uid() }),
     confirmDelete: list => {
       const kids = list.reduce((n, r) => n + (r.children || []).length, 0);

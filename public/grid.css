@@ -130,7 +130,7 @@ td .flag { flex:none; font-size:8.5px; font-weight:700; letter-spacing:.06em; pa
 .fx > input[type=date] { padding-right:2px; font-weight:500 !important; letter-spacing:-.01em; }
 .fx > input[type=date]::-webkit-calendar-picker-indicator { margin-left:2px; }
 td:not(:hover) > .fx > input[type=date]:not(:focus)::-webkit-calendar-picker-indicator { display:none; }   /* room for the badge; the picker icon returns on hover */
-td.datecell.fmt .fx .flag { margin-right:30px; }
+td.datecell.fmt .fx .flag, td.urlcell .fx .flag { margin-right:30px; }
 .flag[data-tone=green] { background:var(--green-soft); color:var(--green); } .flag[data-tone=red] { background:var(--red-soft); color:var(--red); } .flag[data-tone=amber] { background:var(--amber-soft); color:var(--amber); } .flag[data-tone=blue] { background:var(--blue-soft); color:var(--blue); } .flag[data-tone=accent] { background:var(--purple-soft); color:var(--purple); } .flag[data-tone=pink] { background:var(--pink-soft); color:var(--pink); } .flag[data-tone=teal] { background:var(--teal-soft); color:var(--teal); } .flag[data-tone=gray] { background:var(--gray-soft); color:var(--gray); }
 td.ruled[data-tone=red] input { color:var(--red); font-weight:600; } td.ruled[data-tone=amber] input { color:var(--amber); font-weight:600; } td.ruled[data-tone=green] input { color:var(--green); font-weight:600; } td.ruled[data-tone=blue] input { color:var(--blue); font-weight:600; }
 
@@ -164,12 +164,15 @@ td.multi:hover .add { color:var(--accent-ink); border-color:var(--accent); }
 td.multi.editing .pills { box-shadow:inset 0 0 0 2px var(--accent); border-radius:8px; }
 /* dates */
 td.datecell input { font-variant-numeric:tabular-nums; }
-td.datecell { position:relative; }
-td.datecell.fmt input[type=text] { padding-right:30px; }
+td.datecell, td.urlcell { position:relative; }
+td.datecell.fmt input[type=text], td.urlcell input[type=text] { padding-right:30px; }
 td.datecell input[type=date].blank:not(:focus) { color:transparent; }   /* hide the dd/mm/yyyy placeholder in empty cells */
-td.datecell .pick { position:absolute; right:4px; top:50%; transform:translateY(-50%); border:none; background:none; padding:3px 5px; border-radius:7px; color:var(--faint); cursor:pointer; display:inline-grid; place-items:center; }
-td.datecell .pick svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-td.datecell:hover .pick { color:var(--accent-ink); }
+td.datecell .pick, td.urlcell .pick { position:absolute; right:4px; top:50%; transform:translateY(-50%); border:none; background:none; padding:3px 5px; border-radius:7px; color:var(--faint); cursor:pointer; display:inline-grid; place-items:center; }
+td.datecell .pick svg, td.urlcell .pick svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+td.datecell:hover .pick, td.urlcell:hover .pick { color:var(--accent-ink); }
+td.urlcell input { color:var(--accent-ink); }
+td.urlcell input:placeholder-shown { color:inherit; }
+td.urlcell .pick.blank { display:none; }
 td.datecell .pick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
 .tip { position:fixed; z-index:50; background:var(--text); color:var(--bg); padding:7px 10px; border-radius:9px; font-size:12px; line-height:1.4; max-width:300px; white-space:pre-line; box-shadow:0 10px 30px -10px rgba(0,0,0,.5); pointer-events:none; opacity:0; transform:translateY(-3px); transition:opacity .12s, transform .12s; }
 .tip.on { opacity:1; transform:none; }

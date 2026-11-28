@@ -69,7 +69,8 @@ Tooltips are read from `data-tip`; call `Grid.installTooltips()` if the page has
 
 ## Column types
 
-`text`, `number`, `date`, `checkbox` and `choice` are built in. A type is an adapter object; register one for the page with
+`text`, `number`, `date`, `checkbox`, `choice` and `url` are built in (a `url` cell is typed like text and has a button
+that opens the address in a new tab; `example.com` opens as `https://example.com`). A type is an adapter object; register one for the page with
 `Grid.registerType(name, adapter)` or pass it per grid in `types`. Everything you leave out comes from the text defaults.
 
 | Member | Purpose |
