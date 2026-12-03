@@ -182,6 +182,27 @@
   .showchips button i { font-style:normal; font-weight:800; margin-right:6px; }
   .showchips .hint { font-size:12px; color:var(--faint); }
   td.lookup .pill.missing::before { content:"? "; color:var(--red); }
+  td.lookup .pill { cursor:pointer; }
+  td.lookup .pill:hover { border-color:var(--accent); color:var(--accent-ink); }
+  dialog.record { width:min(560px,94vw); }
+  .rec-body { margin-top:14px; max-height:60vh; overflow:auto; }
+  .rec-fields { display:grid; grid-template-columns:minmax(90px,max-content) 1fr; gap:8px 18px; margin:0; font-size:13.5px; }
+  .rec-fields dt { color:var(--muted); font-weight:600; font-size:12px; padding-top:2px; }
+  .rec-fields dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+  .rec-fields .none { color:var(--faint); }
+  .rec-fields .pills { display:flex; flex-wrap:wrap; gap:4px; }
+  .rec-fields .pill { font-size:11px; font-weight:600; padding:1px 8px; border-radius:999px; background:var(--gray-soft); color:var(--gray); }
+  .rec-fields .pill[data-tone=green] { background:var(--green-soft); color:var(--green); }
+  .rec-fields .pill[data-tone=red] { background:var(--red-soft); color:var(--red); }
+  .rec-fields .pill[data-tone=amber] { background:var(--amber-soft); color:var(--amber); }
+  .rec-fields .pill[data-tone=blue] { background:var(--blue-soft); color:var(--blue); }
+  .rec-fields .pill[data-tone=accent] { background:var(--purple-soft); color:var(--purple); }
+  .rec-fields .pill[data-tone=pink] { background:var(--pink-soft); color:var(--pink); }
+  .rec-fields .pill[data-tone=teal] { background:var(--teal-soft); color:var(--teal); }
+  .rec-fields .who { display:inline-flex; align-items:center; gap:8px; }
+  .rec-fields a { color:var(--accent-ink); }
+  tr.jumped > td { animation:jumped 2.4s ease-out; }
+  @keyframes jumped { 0%, 40% { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); } 100% { background:transparent; } }
   td.lookup .unset { color:var(--faint); font-size:11.5px; font-style:italic; }
   /* "Count by value" card: column name, then value / bar / count / share rows */
   .kpis { align-items:start; }   /* a tall by-value card must not stretch the plain tiles beside it */
@@ -658,7 +679,8 @@ const APP_TYPES = {
           const [first, ...rest] = lookupParts(c, id);
           const pill = el('span', { className: 'pill' + (target && target.byId.has(id) ? '' : ' missing') }, rest.length ? el('b', { textContent: first }) : first);
           if (rest.length) pill.append(el('span', { className: 'sub', textContent: rest.join(' · ') }));
-          pill.dataset.tip = lookupLabel(c, id);
+          pill.dataset.tip = target && target.byId.has(id) ? 'Open ' + lookupLabel(c, id) : lookupLabel(c, id) + ' (missing)';
+          pill.onclick = e => { e.stopPropagation(); closeMenu(); openRecord(c, id); };
           pills.append(pill);
         });
         if (multi || !ids().length) pills.append(el('span', { className: 'add', textContent: '+' }));
@@ -963,6 +985,56 @@ function recordName(row, level) {
   const c = levels()[level].columns.find(c => c.type === 'text' && row[c.key]);
   return c ? String(row[c.key]) : 'Record';
 }
+// ---- linked records: a lookup pill opens the record it points at in a read-only popup, with a jump to its grid ----
+// The fields come from the data set listing (TT.setInfo), so this reads nothing extra from the server; editing happens in the record's own grid.
+function recordHref(setId, id) { return TT.href('./', { set: setId, hash: '#row=' + encodeURIComponent(id) }); }
+function openRecord(c, id) {
+  const target = TT.setInfo(c.set);
+  const item = target && target.byId.get(String(id));
+  const d = document.getElementById('dlg');
+  d.className = 'record';
+  const close = () => d.close();
+  const fieldValue = col => {
+    const raw = String(item.f[col.key] ?? '').trim();
+    if (!raw) return el('span', { className: 'none', textContent: '—' });
+    if (col.type === 'checkbox') return el('span', { textContent: raw === 'true' ? 'Yes' : 'No' });
+    if (col.type === 'date') return el('span', { textContent: fmtDate(raw, col.format || 'native') });
+    if (col.type === 'choice') return el('span', { className: 'pills' }, ...raw.split('|').map(x => x.trim()).filter(Boolean).map(v => { const p = el('span', { className: 'pill', textContent: v }); p.dataset.tone = optionTone(col, v) || ''; return p; }));
+    if (col.type === 'url') { const h = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw; return /^(https?:|mailto:)/i.test(h) ? el('a', { href: h, target: '_blank', rel: 'noopener noreferrer', textContent: raw }) : el('span', { textContent: raw }); }
+    if (col.type === 'person') return el('span', { className: 'who' }, avatar(raw), el('span', { className: 'nm', textContent: raw }));
+    return el('span', { textContent: raw });
+  };
+  const body = el('div', { className: 'rec-body' });
+  if (!item) {
+    body.append(el('p', { className: 'sub', textContent: target ? 'Record #' + id + ' is no longer in ' + target.name + '. Pick another in this cell, or clear it.' : 'The data set this column looks up no longer exists.' }));
+  } else {
+    const dl = el('dl', { className: 'rec-fields' });
+    target.columns.forEach(col => dl.append(el('dt', { textContent: col.label }), el('dd', {}, fieldValue(col))));
+    body.append(dl);
+  }
+  const btns = el('div', { className: 'dlgbtns' }, el('button', { type: 'button', textContent: 'Close', onclick: close }));
+  if (item) btns.append(el('button', { type: 'button', className: 'primary', textContent: 'Go to record', onclick: () => { location.href = recordHref(target.id, item.id); } }));
+  d.replaceChildren(
+    closeX(close),
+    el('div', { className: 'eyebrow', textContent: target ? target.name + ' · ' + (target.record || 'Record') : 'Lookup' }),
+    el('h2', { textContent: item ? item.label : 'Missing record' }),
+    body, btns);
+  d.onclose = () => { d.onclose = null; };
+  d.showModal();
+}
+// Arriving with #row=<id> (from "Go to record"): clear whatever hides the row, select it and flash it.
+function jumpToRow(id) {
+  const find = () => mainGrid.el.querySelector('tr[data-rid="' + CSS.escape(String(id)) + '"]');
+  let tr = find();
+  if (!tr) { mainGrid.resetView(); tr = find(); }
+  if (!tr) return toast('Record #' + id + ' is not in this data set any more.', true);
+  const td = [...tr.children].find(x => x._col);
+  if (td) Grid.selectCell(td);
+  tr.scrollIntoView({ block: 'center' });
+  tr.classList.add('jumped');
+  setTimeout(() => tr.classList.remove('jumped'), 2400);
+}
+
 function openNotes(row, c, level, onClose) {
   const d = document.getElementById('dlg');
   d.className = 'minutes';
@@ -1440,6 +1512,8 @@ TT.ready.then(() => fetch(TT.api('api/state'))).then(r => { if (!r.ok) throw new
   render();
   if (last) mainGrid.applyView(last);
   if (location.hash === '#configure') { history.replaceState(null, '', location.pathname + location.search); openConfig(); }
+  const jump = /^#row=(.+)$/.exec(location.hash);
+  if (jump) { history.replaceState(null, '', location.pathname + location.search); jumpToRow(decodeURIComponent(jump[1])); }
 }).catch(() => { setSaveStatus('error', 'Not connected'); document.getElementById('main').replaceChildren(el('div', { className: 'card empty' }, el('b', { textContent: 'Could not load your data' }), el('span', { textContent: 'Check that the server is running, then reload the page.' }))); });
 
 </script>
