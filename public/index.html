@@ -1224,6 +1224,12 @@ function openConfig(start) {
           fmtSel.onchange = () => (c.format = fmtSel.value);
           mid.append(small('Format'), fmtSel);
         }
+        if (c.type === 'url') {
+          const openSel = el('select');
+          [['tab', 'A new tab'], ['window', 'A new window'], ['same', 'This tab']].forEach(([v, t]) => openSel.append(el('option', { value: v, textContent: t, selected: (c.open || 'tab') === v })));
+          openSel.onchange = () => (c.open = openSel.value);
+          mid.append(small('Opens in'), openSel);
+        }
         if (c.type === 'choice') {
           c.options = c.options || []; c.colors = c.colors || {};
           const paintSum = summary((b, btn) => {
@@ -1457,6 +1463,7 @@ function openConfig(start) {
         const out = { key, label: c.label.trim(), type: c.type };
         if (c.type === 'text') out.look = c.look || 'plain';
         if (c.type === 'date' && c.format && c.format !== 'native' && DATE_FORMATS[c.format]) out.format = c.format;
+        if (c.type === 'url' && (c.open === 'window' || c.open === 'same')) out.open = c.open;
         if (c.type === 'choice') {
           out.options = [...new Set((c.options || []).map(o => o.trim()).filter(Boolean))];
           const colors = {}; out.options.forEach(o => { if (c.colors && TONES.includes(c.colors[o])) colors[o] = c.colors[o]; });

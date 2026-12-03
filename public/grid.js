@@ -273,8 +273,15 @@
         const td = textInput(row, c, ctx, el('input', { type: 'text', value: row[c.key] ?? '', placeholder: 'https://', spellcheck: false, inputMode: 'url' }));
         td.className = 'urlcell';
         const inp = td.firstChild;
-        const open = el('a', { className: 'pick', target: '_blank', rel: 'noopener noreferrer', title: 'Open link', onclick: e => e.stopPropagation() },
-          svg('M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5'));
+        // c.open: 'tab' (default) | 'window' | 'same'
+        const mode = c.open === 'window' || c.open === 'same' ? c.open : 'tab';
+        const open = el('a', { className: 'pick', target: mode === 'same' ? '_self' : '_blank', rel: 'noopener noreferrer', title: 'Open link', onclick: e => {
+          e.stopPropagation();
+          if (mode !== 'window' || !open.href) return;
+          e.preventDefault();
+          const w = Math.min(1200, screen.availWidth - 80), h = Math.min(900, screen.availHeight - 80);
+          window.open(open.href, '_blank', 'popup,noopener,noreferrer,width=' + w + ',height=' + h + ',left=' + Math.round((screen.availWidth - w) / 2) + ',top=' + Math.round((screen.availHeight - h) / 2));
+        } }, svg('M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5'));
         const sync = () => { const h = urlHref(inp.value); open.href = h || ''; open.classList.toggle('blank', !h); };
         sync(); inp.addEventListener('input', sync);
         td.append(open);

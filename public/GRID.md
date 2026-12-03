@@ -46,7 +46,7 @@ Tooltips are read from `data-tip`; call `Grid.installTooltips()` if the page has
 
 | Option | What it is |
 | --- | --- |
-| `columns` | `[{ key, label, type, options?, multi?, format?, agg? }]`. Every column, including hidden ones. The grid writes `agg` when a total is chosen. |
+| `columns` | `[{ key, label, type, options?, multi?, format?, open?, agg? }]`. Every column, including hidden ones. The grid writes `agg` when a total is chosen. |
 | `rows` | The data, mutated in place. Each row needs a unique `id`. |
 | `ui` | `{ sort, vals, search, sel, view }`: per-grid state. Keep the same object across rebuilds so sort and filters survive. |
 | `layout`, `onLayout` | `{ order: [keys], hidden: [keys] }` and a callback to persist it. |
@@ -70,7 +70,7 @@ Tooltips are read from `data-tip`; call `Grid.installTooltips()` if the page has
 ## Column types
 
 `text`, `number`, `date`, `checkbox`, `choice` and `url` are built in (a `url` cell is typed like text and has a button
-that opens the address in a new tab; `example.com` opens as `https://example.com`). A type is an adapter object; register one for the page with
+that opens the address in a new tab; `example.com` opens as `https://example.com`; `open: 'tab' | 'window' | 'same'` says where, default a new tab). A type is an adapter object; register one for the page with
 `Grid.registerType(name, adapter)` or pass it per grid in `types`. Everything you leave out comes from the text defaults.
 
 | Member | Purpose |
